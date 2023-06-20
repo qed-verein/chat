@@ -134,6 +134,15 @@ li.post .message
 	margin-bottom: 0.3em;
 }
 
+.selected {
+	background-color: blue;
+	color: white !important;
+}
+
+.selected .name, .selected .message {
+	filter: unset !important;
+}
+
 
 #settingbox li {display: block;}
 #logbox ul {display: block;}

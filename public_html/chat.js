@@ -25,7 +25,7 @@ const version = "20171030131648";
 const URL_REGEX = new RegExp(/((?:https:\/\/|http:\/\/|ftp:\/\/)(?:[\wäüößÄÜÖ\&.~%\/?#=@:\[\]+\$\,-;!\(\)]*))/);
 const WHOLE_URL_REGEX = new RegExp("^"+URL_REGEX.source+"$");
 
-var notification, isActive = true, unreadCount = 0, selectcount = 0, finalizeTimeout=0;
+var notification, isActive = true, unreadCount = 0, selectcount = 0, finalizeTimeout=0, touchTimer=0, touchElement=0;
 var scrolledDown = true;
 
 var sending = false;
@@ -398,43 +398,40 @@ function FormatMobilePost(post)
 	li.appendChild(message);
 	
 	if (!inHistoryMode){
-		var timer = null;
 		li.switchState =  function(){
-			if (li.style.backgroundColor == 'blue') {
-				li.style.backgroundColor = '';
-				for (var i = 0; i < li.children.length; i+=1){
-					li.children[i].style.color = '';
-				}
-				selectcount -= 1;
-				if (selectcount == 0){
-					document.getElementById("quote").style.display = "none";
-				}
+			li.classList.toggle("selected");
+			if (document.querySelectorAll('.selected').length == 0){
+				document.getElementById("quote").style.display = "none";
 			} else {
-				li.style.backgroundColor = 'blue';
-				for (var i = 0; i < li.children.length; i+=1){
-					li.children[i].style.color = 'white';
-				}
-				selectcount += 1;
-				if (selectcount == 1){
-					document.getElementById("quote").style.display = "inline-block";
-				}
+				document.getElementById("quote").style.display = "inline-block";
 			}
+			touchElement=0;
 		};
 		
-		li.ontouchstart = function(){
-			timer = setTimeout(li.switchState, selectcount ? 0 : 1000  );
-		};
+		li.addEventListener("touchstart", function(ev){
+			if (document.querySelectorAll('.selected').length == 0){
+				touchTimer = setTimeout(ev.currentTarget.switchState, 800 );
+			} else {
+				touchElement = ev.currentTarget.id;
+			}
+		});
 		
-		li.ontouchend = function(){
-		  clearTimeout( timer );
-		};
-	
-		li.ontouchmove = function(){
-		  clearTimeout( timer );
-		};
+		li.addEventListener("touchmove", abortTouchSelect, {passive: true});
+		
+		li.addEventListener("touchend", function(ev){
+			if (touchElement == ev.currentTarget.id && document.querySelectorAll('.selected').length > 0) {
+				li.switchState();
+			}
+			abortTouchSelect(ev);
+		});
 	}
 
 	return li;
+}
+
+function abortTouchSelect(ev){
+	touchElement = 0;
+	clearTimeout( touchTimer );
 }
 
 //Sorgt dafür dass auf mobilen Geräten nach Öffnen der Tastatur
@@ -709,21 +706,14 @@ function OnHistoryClicked(elt)
 
 function Quote()
 {
-	var postsh = document.getElementById("posts");
+	var selection = document.querySelectorAll(".selected");
 	var q = "";
-	for (var i = 1; i <= postsh.children.length; i++){
-		var child = postsh.children[postsh.children.length-i];
-		if (child.style.backgroundColor == 'blue'){
-			child.ontouchstart();
-			child.ontouchend();
-		        q = posts[posts.length-i]['date'] +" " + posts[posts.length-i]['name'].trim() + ": " + posts[posts.length-i]['message']+"\n" + q;
-		}
-			
-	}
+	selection.forEach( p => {
+		p.classList.remove("selected");
+		q +=  p.children[1].children[0].textContent.trim() + " " + p.children[0].textContent.trim() + " " + p.children[2].textContent.trim() + "\n";
+	});
 	document.getElementById("message").value = q;
 	document.getElementById("quote").style.display = "none";
-	selectcount = 0;
-	RecreatePosts();
 	document.getElementById("message").focus();
 	document.getElementById("message").setSelectionRange(q.length+1, q.length+1);
 }

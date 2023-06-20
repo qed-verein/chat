@@ -56,7 +56,6 @@
 .apfelweiss .post .name, .apfelweiss .post .message
 {
     filter: invert(100%);
-    -webkit-filter: invert(100%);    
 }
 
 .apfelweiss .post .info, .apfelweiss .post .userid
@@ -153,7 +152,6 @@
 .mylittlepony .post .name, .mylittlepony .post .message
 {
     filter: invert(100%);
-    -webkit-filter: invert(100%);
 }
 
 .arbeiterrot, .arbeiterrot input, .arbeiterrot textarea, .arbeiterrot select
