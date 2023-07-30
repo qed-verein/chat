@@ -1,0 +1,26 @@
+GEM
+  remote: https://rubygems.org/
+  specs:
+    eventmachine (1.2.7)
+    json (2.6.3)
+    jwt (2.7.1)
+    mysql2 (0.5.5)
+    sequel (5.70.0)
+    websocket (1.2.9)
+
+PLATFORMS
+  x86_64-linux
+
+DEPENDENCIES
+  eventmachine
+  json
+  jwt
+  mysql2
+  sequel
+  websocket
+
+RUBY VERSION
+   ruby 3.0.5p211
+
+BUNDLED WITH
+   2.4.13
