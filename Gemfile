@@ -9,7 +9,7 @@ gem 'sequel'
 gem 'mysql2'
 
 # websockets
-gem 'eventmachine', github: 'eventmachine/eventmachine'
+gem 'eventmachine', platform: :ruby
 gem 'websocket'
 gem 'json'
 gem 'jwt'
